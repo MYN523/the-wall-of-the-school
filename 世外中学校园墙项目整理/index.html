@@ -1,0 +1,1791 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>世外中学校园墙原型</title>
+  <style>
+    :root {
+      --ink: #172033;
+      --muted: #687386;
+      --line: #dde4ee;
+      --panel: #ffffff;
+      --soft: #f4f7fb;
+      --brand: #1f8a70;
+      --brand-dark: #146653;
+      --accent: #e05d5d;
+      --blue: #3974d8;
+      --yellow: #f3b23f;
+      --shadow: 0 14px 38px rgba(31, 44, 71, .08);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(31, 138, 112, .11), transparent 30rem),
+        linear-gradient(180deg, #f8fafc 0%, #eef3f8 100%);
+      min-height: 100vh;
+    }
+
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+
+    .app-shell {
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+
+    body.locked .app-shell {
+      display: none;
+    }
+
+    .login-shell {
+      min-height: 100vh;
+      display: none;
+      grid-template-columns: minmax(0, 1.1fr) minmax(340px, .9fr);
+      background:
+        linear-gradient(90deg, rgba(23, 32, 51, .78), rgba(23, 32, 51, .36)),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='780' viewBox='0 0 1200 780'%3E%3Crect width='1200' height='780' fill='%23e7f0f8'/%3E%3Cpath d='M0 610 C180 520 320 565 470 505 C635 440 770 460 960 345 C1060 285 1130 270 1200 250 L1200 780 L0 780 Z' fill='%2397c7bc'/%3E%3Cpath d='M90 245 L420 125 L760 245 L760 580 L90 580 Z' fill='%23ffffff'/%3E%3Cpath d='M130 285 H720 V580 H130 Z' fill='%23f8fafc'/%3E%3Cpath d='M95 245 L425 105 L755 245' fill='none' stroke='%23172033' stroke-width='18'/%3E%3Cpath d='M195 335 H295 V430 H195 ZM365 335 H465 V430 H365 ZM535 335 H635 V430 H535 Z' fill='%23cfe4f7' stroke='%23172033' stroke-width='8'/%3E%3Cpath d='M360 580 V480 H490 V580' fill='%231f8a70'/%3E%3Cpath d='M835 275 H1105 V590 H835 Z' fill='%23ffffff'/%3E%3Cpath d='M870 315 H1070 M870 360 H1070 M870 405 H1025' stroke='%23172033' stroke-width='12' stroke-linecap='round'/%3E%3Ccircle cx='205' cy='662' r='42' fill='%23f3b23f'/%3E%3Ccircle cx='275' cy='662' r='42' fill='%23e05d5d'/%3E%3Ccircle cx='345' cy='662' r='42' fill='%233974d8'/%3E%3C/svg%3E");
+      background-size: cover;
+      background-position: center;
+    }
+
+    body.locked .login-shell {
+      display: grid;
+    }
+
+    .login-hero {
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: clamp(28px, 5vw, 68px);
+      min-height: 560px;
+    }
+
+    .login-hero h1 {
+      margin: 0;
+      max-width: 760px;
+      font-size: clamp(36px, 6vw, 72px);
+      line-height: 1.02;
+      letter-spacing: 0;
+    }
+
+    .login-hero p {
+      max-width: 620px;
+      margin: 18px 0 0;
+      color: rgba(255, 255, 255, .86);
+      font-size: 17px;
+      line-height: 1.7;
+    }
+
+    .login-panel-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(18px, 4vw, 46px);
+      background: rgba(248, 250, 252, .84);
+      backdrop-filter: blur(18px);
+    }
+
+    .login-panel {
+      width: min(420px, 100%);
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 24px;
+      box-shadow: 0 26px 70px rgba(15, 23, 42, .14);
+    }
+
+    .login-panel h2 {
+      margin: 16px 0 6px;
+      font-size: 24px;
+      letter-spacing: 0;
+    }
+
+    .login-panel > p {
+      margin: 0 0 18px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .login-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .login-form {
+      display: grid;
+      gap: 12px;
+    }
+
+    .login-tools {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin: 2px 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .login-tools a {
+      color: var(--brand-dark);
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .login-divider {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 10px;
+      margin: 4px 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .login-divider::before, .login-divider::after {
+      content: "";
+      height: 1px;
+      background: var(--line);
+    }
+
+    .login-note {
+      margin-top: 14px;
+      padding: 10px;
+      background: var(--soft);
+      border-radius: 8px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: grid;
+      grid-template-columns: minmax(190px, 260px) minmax(0, 1fr) auto;
+      gap: 18px;
+      align-items: center;
+      padding: 14px clamp(16px, 3vw, 32px);
+      background: rgba(255, 255, 255, .86);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(221, 228, 238, .75);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background: var(--brand);
+      color: white;
+      font-weight: 800;
+      box-shadow: 0 10px 22px rgba(31, 138, 112, .24);
+    }
+
+    .brand strong {
+      display: block;
+      font-size: 18px;
+      line-height: 1.1;
+    }
+
+    .brand span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 3px;
+      white-space: nowrap;
+    }
+
+    .search {
+      position: relative;
+      max-width: 620px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .search input {
+      width: 100%;
+      height: 42px;
+      padding: 0 16px 0 42px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+      outline: none;
+      box-shadow: 0 2px 9px rgba(31, 44, 71, .03);
+    }
+
+    .search svg {
+      position: absolute;
+      left: 14px;
+      top: 11px;
+      color: var(--muted);
+      width: 20px;
+      height: 20px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .owner-only {
+      display: none !important;
+    }
+
+    body.owner .owner-only {
+      display: inline-flex !important;
+    }
+
+    .user-chip {
+      height: 40px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 10px;
+      border-radius: 8px;
+      background: #fff;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      white-space: nowrap;
+      max-width: 180px;
+    }
+
+    .user-chip strong {
+      color: var(--ink);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .icon-button, .primary-button, .ghost-button, .danger-button {
+      border: 0;
+      border-radius: 8px;
+      height: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: .16s ease;
+    }
+
+    .icon-button {
+      width: 40px;
+      color: var(--ink);
+      background: #fff;
+      border: 1px solid var(--line);
+    }
+
+    .icon-button:hover, .ghost-button:hover { transform: translateY(-1px); box-shadow: var(--shadow); }
+    .primary-button {
+      padding: 0 16px;
+      background: var(--brand);
+      color: white;
+      font-weight: 700;
+      box-shadow: 0 10px 22px rgba(31, 138, 112, .2);
+    }
+
+    .primary-button:hover { background: var(--brand-dark); transform: translateY(-1px); }
+    .ghost-button {
+      padding: 0 14px;
+      color: var(--ink);
+      background: #fff;
+      border: 1px solid var(--line);
+    }
+
+    .danger-button {
+      padding: 0 14px;
+      color: #fff;
+      background: var(--accent);
+      font-weight: 700;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(180px, 240px) minmax(0, 1fr) minmax(240px, 320px);
+      gap: 20px;
+      padding: 22px clamp(16px, 3vw, 32px) 34px;
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .layout > *, .topbar > *, .feed {
+      min-width: 0;
+    }
+
+    .sidebar, .rightbar {
+      position: sticky;
+      top: 86px;
+      align-self: start;
+    }
+
+    .section-title {
+      margin: 0 0 10px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+
+    .channel-list, .tool-panel, .info-panel {
+      background: rgba(255, 255, 255, .9);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px;
+      box-shadow: 0 10px 24px rgba(31, 44, 71, .04);
+    }
+
+    .channel {
+      width: 100%;
+      border: 0;
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: transparent;
+      padding: 10px;
+      color: var(--muted);
+      text-align: left;
+    }
+
+    .channel span:first-child {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .channel svg, .top-actions svg, .post-actions svg, .meta svg, .empty svg {
+      width: 18px;
+      height: 18px;
+      flex: 0 0 auto;
+    }
+
+    .channel.active, .channel:hover {
+      color: var(--ink);
+      background: #eef7f4;
+    }
+
+    .channel-count {
+      color: var(--muted);
+      font-size: 12px;
+      background: #eef2f7;
+      border-radius: 999px;
+      min-width: 26px;
+      height: 22px;
+      display: grid;
+      place-items: center;
+    }
+
+    .tool-panel { margin-top: 16px; }
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .stat {
+      background: var(--soft);
+      border-radius: 8px;
+      padding: 10px;
+    }
+
+    .stat strong { display: block; font-size: 18px; }
+    .stat span { color: var(--muted); font-size: 12px; }
+
+    .feed-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .feed-head h1 {
+      margin: 0;
+      font-size: clamp(24px, 3vw, 36px);
+      letter-spacing: 0;
+    }
+
+    .feed-head p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      max-width: 680px;
+      line-height: 1.55;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 3px;
+      height: 40px;
+    }
+
+    .segmented button {
+      border: 0;
+      border-radius: 6px;
+      padding: 0 12px;
+      background: transparent;
+      color: var(--muted);
+    }
+
+    .segmented button.active {
+      background: var(--ink);
+      color: #fff;
+    }
+
+    .select {
+      height: 40px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      padding: 0 10px;
+      color: var(--ink);
+    }
+
+    .composer {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .composer-row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background: #edf5ff;
+      color: var(--blue);
+      font-weight: 800;
+      flex: 0 0 auto;
+    }
+
+    .composer button.fake-input {
+      width: 100%;
+      height: 42px;
+      text-align: left;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0 14px;
+      background: var(--soft);
+      color: var(--muted);
+    }
+
+    .posts {
+      display: grid;
+      gap: 14px;
+    }
+
+    .post-card {
+      background: rgba(255, 255, 255, .96);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 16px;
+      box-shadow: 0 10px 26px rgba(31, 44, 71, .05);
+    }
+
+    .post-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .author {
+      display: flex;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .author strong {
+      display: block;
+      line-height: 1.25;
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 4px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 24px;
+      padding: 0 8px;
+      border-radius: 999px;
+      background: #eef2f7;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge.hot { background: #fff1df; color: #a85f08; }
+    .badge.safe { background: #e8f7f1; color: #157254; }
+    .badge.wait { background: #fff5d9; color: #856014; }
+
+    .post-card h2 {
+      margin: 4px 0 8px;
+      font-size: 18px;
+      letter-spacing: 0;
+    }
+
+    .post-card p {
+      margin: 0;
+      line-height: 1.7;
+      color: #2c374b;
+    }
+
+    .image-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .image-tile {
+      aspect-ratio: 4 / 3;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #dfe8f2, #f8fafc);
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      font-size: 13px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+    }
+
+    .image-tile:nth-child(2) { background: linear-gradient(135deg, #e8f7f1, #fff); }
+    .image-tile:nth-child(3) { background: linear-gradient(135deg, #fff1df, #fff); }
+
+    .post-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-top: 1px solid var(--line);
+      margin-top: 14px;
+      padding-top: 12px;
+    }
+
+    .action-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .post-actions button {
+      height: 34px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--soft);
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 10px;
+    }
+
+    .post-actions button.active {
+      background: #e8f7f1;
+      color: var(--brand-dark);
+      font-weight: 700;
+    }
+
+    .comments {
+      margin-top: 12px;
+      padding: 12px;
+      background: var(--soft);
+      border-radius: 8px;
+      display: none;
+    }
+
+    .comments.show { display: block; }
+    .comment {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      margin-bottom: 8px;
+      line-height: 1.5;
+      color: #344055;
+      font-size: 14px;
+    }
+
+    .comment:last-child { margin-bottom: 0; }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--brand);
+      margin-top: 7px;
+      flex: 0 0 auto;
+    }
+
+    .info-panel { margin-bottom: 16px; }
+    .info-panel h3 {
+      margin: 0 0 10px;
+      font-size: 16px;
+    }
+
+    .notice-list, .hot-list {
+      display: grid;
+      gap: 10px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .notice-list li, .hot-list li {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      color: #344055;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .notice-list span, .hot-list span {
+      color: var(--muted);
+      white-space: nowrap;
+      font-size: 12px;
+    }
+
+    .moderation-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px;
+      background: var(--soft);
+      border-radius: 8px;
+      margin-top: 10px;
+    }
+
+    .switch {
+      width: 46px;
+      height: 26px;
+      border-radius: 999px;
+      background: #c9d3df;
+      padding: 3px;
+      border: 0;
+      flex: 0 0 auto;
+    }
+
+    .switch span {
+      display: block;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #fff;
+      transition: .18s ease;
+    }
+
+    .switch.on { background: var(--brand); }
+    .switch.on span { transform: translateX(20px); }
+
+    .admin-panel {
+      display: none;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .admin-panel.show { display: block; }
+
+    .ai-audit {
+      border: 1px solid #b8e2d3;
+      background: #eefaf5;
+      border-radius: 8px;
+      padding: 12px;
+      margin: 10px 0 14px;
+      color: #24483e;
+      line-height: 1.55;
+    }
+
+    .ai-audit strong {
+      display: block;
+      color: var(--brand-dark);
+      margin-bottom: 3px;
+    }
+
+    .ai-audit.warn {
+      border-color: #f4c7c7;
+      background: #fff1f1;
+      color: #6f2b2b;
+    }
+
+    .ai-audit.warn strong {
+      color: #a53535;
+    }
+    .review-item {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      padding: 12px 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .review-item:first-of-type { border-top: 0; }
+    .review-item p { margin: 4px 0 0; color: var(--muted); line-height: 1.5; }
+    .review-actions { display: flex; gap: 8px; align-items: center; }
+
+    .empty {
+      display: none;
+      place-items: center;
+      text-align: center;
+      padding: 42px 18px;
+      color: var(--muted);
+      background: #fff;
+      border: 1px dashed #cbd5e1;
+      border-radius: 8px;
+    }
+
+    .empty.show { display: grid; }
+    .empty svg { width: 34px; height: 34px; margin-bottom: 8px; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, .42);
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal-backdrop.show { display: flex; }
+    .modal {
+      width: min(620px, 100%);
+      max-height: min(720px, 92vh);
+      overflow: auto;
+      background: #fff;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      box-shadow: 0 26px 70px rgba(15, 23, 42, .22);
+    }
+
+    .modal-head, .modal-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .modal-foot {
+      border-bottom: 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .modal-head h2 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .form {
+      padding: 16px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+    }
+
+    .field label {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .field input, .field select, .field textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px 12px;
+      outline: none;
+      color: var(--ink);
+      background: #fff;
+    }
+
+    .field textarea {
+      resize: vertical;
+      min-height: 130px;
+      line-height: 1.6;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%) translateY(18px);
+      background: #172033;
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 8px;
+      opacity: 0;
+      pointer-events: none;
+      transition: .2s ease;
+      z-index: 80;
+      box-shadow: var(--shadow);
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 1080px) {
+      .layout { grid-template-columns: 200px minmax(0, 1fr); }
+      .rightbar { display: none; }
+    }
+
+    @media (max-width: 780px) {
+      .topbar {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 10px;
+      }
+
+      .search {
+        grid-column: 1 / -1;
+        order: 3;
+        max-width: none;
+      }
+
+      .layout {
+        grid-template-columns: minmax(0, 1fr);
+        padding-top: 16px;
+      }
+
+      .sidebar {
+        position: static;
+      }
+
+      .channel-list {
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+        padding: 8px;
+      }
+
+      .channel {
+        flex: 0 0 auto;
+        width: auto;
+        white-space: nowrap;
+      }
+
+      .tool-panel { display: none; }
+      .feed-head { align-items: flex-start; flex-direction: column; }
+      .two-col { grid-template-columns: 1fr; }
+      .image-strip { grid-template-columns: 1fr 1fr; }
+      .review-item { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 500px) {
+      .brand span { display: none; }
+      .top-actions .ghost-button:not(.owner-only) { display: none; }
+      body.owner .owner-only { display: inline-flex !important; }
+      .user-chip { display: none; }
+      .primary-button { padding: 0 12px; }
+      .composer-row { align-items: flex-start; }
+      .composer-row .avatar { display: none; }
+      .post-actions { align-items: stretch; }
+      .action-group { width: 100%; }
+      .post-actions button { flex: 1; }
+      .image-strip { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body class="locked">
+  <section class="login-shell" id="loginShell">
+    <div class="login-hero">
+      <h1>世外中学校园墙</h1>
+      <p>一个给同学们发布失物招领、校园问答、活动信息和匿名树洞的校内空间。登录后可以发帖、评论、收藏，也能收到审核和互动通知。</p>
+    </div>
+    <div class="login-panel-wrap">
+      <section class="login-panel" aria-labelledby="loginTitle">
+        <div class="login-brand">
+          <div class="brand-mark">世</div>
+          <div>
+            <strong>世外中学</strong>
+            <span style="display:block;color:var(--muted);font-size:12px;margin-top:3px;">CampusWall</span>
+          </div>
+        </div>
+        <h2 id="loginTitle">登录校园墙</h2>
+        <p>请使用你的 8 位专属学号和真实姓名进入。只有名单中学号与姓名完全对应，才可以登录。</p>
+        <form class="login-form" id="loginForm" novalidate>
+          <div class="field">
+            <label for="loginAccount">8 位学号</label>
+            <input id="loginAccount" autocomplete="username" inputmode="numeric" maxlength="8" pattern="[0-9]{8}" placeholder="例如：20260001" required />
+          </div>
+          <div class="field">
+            <label for="loginName">姓名</label>
+            <input id="loginName" autocomplete="name" placeholder="请输入名单中的姓名" required />
+          </div>
+          <div class="field">
+            <label for="loginPassword">密码</label>
+            <input id="loginPassword" type="password" autocomplete="current-password" placeholder="输入任意密码即可体验" required />
+          </div>
+          <div class="login-tools">
+            <label class="check-row" style="font-size:13px;"><input id="rememberLogin" type="checkbox" checked />保持登录</label>
+            <a href="#" id="forgotPassword">忘记密码</a>
+          </div>
+          <button class="primary-button" type="submit" style="width:100%;">登录</button>
+        </form>
+        <div class="login-note">正式上线时名单校验应放在后端完成。当前原型在本地页面内演示白名单登录流程。</div>
+      </section>
+    </div>
+  </section>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" id="hiddenOwnerTrigger" title="世外中学校园墙">墙</div>
+        <div>
+          <strong>世外中学</strong>
+          <span>校园墙 CampusWall</span>
+        </div>
+      </div>
+
+      <label class="search" aria-label="搜索帖子">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="searchInput" type="search" placeholder="搜索关键词、地点、物品或话题" />
+      </label>
+
+      <div class="top-actions">
+        <div class="user-chip" title="当前用户">
+          <span>已登录</span>
+          <strong id="currentUserName">同学</strong>
+        </div>
+        <button class="icon-button" id="notifyBtn" title="通知">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.3 21a2 2 0 0 0 3.4 0"/><path d="M18 8a6 6 0 0 0-12 0c0 7-3 6-3 8h18c0-2-3-1-3-8"/></svg>
+        </button>
+        <button class="ghost-button owner-only" id="adminBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
+          审核台
+        </button>
+        <button class="primary-button" id="openPostModal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+          发布
+        </button>
+        <button class="icon-button" id="logoutBtn" title="退出登录">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <aside class="sidebar">
+        <p class="section-title">频道</p>
+        <nav class="channel-list" id="channelList"></nav>
+
+        <section class="tool-panel">
+          <p class="section-title">今日概览</p>
+          <div class="stat-grid">
+            <div class="stat"><strong id="todayPosts">0</strong><span>今日发布</span></div>
+            <div class="stat"><strong>12</strong><span>待审核</span></div>
+            <div class="stat"><strong>96%</strong><span>认证用户</span></div>
+            <div class="stat"><strong>3m</strong><span>平均响应</span></div>
+          </div>
+        </section>
+      </aside>
+
+      <section class="feed">
+        <div class="feed-head">
+          <div>
+            <h1 id="feedTitle">全部校园动态</h1>
+      <p>面向世外中学同学的校内社区，支持匿名发布、频道流转、AI 审核和举报，适合表白墙、失物招领、校园互助与校园问答。平台不开放金钱交易。</p>
+          </div>
+        </div>
+
+        <div class="filters">
+          <div class="segmented" role="tablist" aria-label="排序">
+            <button class="active" data-sort="latest">最新</button>
+            <button data-sort="hot">最热</button>
+            <button data-sort="nearby">附近</button>
+          </div>
+          <select class="select" id="identityFilter" aria-label="身份筛选">
+            <option value="all">全部身份</option>
+            <option value="anonymous">只看匿名</option>
+            <option value="verified">只看实名</option>
+          </select>
+          <select class="select" id="statusFilter" aria-label="状态筛选">
+            <option value="all">全部状态</option>
+            <option value="open">进行中</option>
+            <option value="solved">已解决</option>
+          </select>
+        </div>
+
+        <div class="admin-panel" id="adminPanel">
+          <h2>内容审核台</h2>
+          <div class="ai-audit">
+            <strong>智能体 AI 审核已启用</strong>
+            发布内容会先检查违禁词、金钱交易、联系方式诱导和人身攻击风险；命中高风险内容不会直接进入信息流。
+          </div>
+          <div class="review-item">
+            <div>
+              <strong>待审核：校服尺码互助帖</strong>
+              <p>AI 判断为低风险：未检测到金钱交易词汇，建议确认是否包含真实联系方式后通过。</p>
+            </div>
+            <div class="review-actions">
+              <button class="ghost-button review-pass">通过</button>
+              <button class="danger-button review-reject">驳回</button>
+            </div>
+          </div>
+          <div class="review-item">
+            <div>
+              <strong>待审核：匿名吐槽帖</strong>
+              <p>含有可能指向个人的信息，建议要求发布者修改后再展示。</p>
+            </div>
+            <div class="review-actions">
+              <button class="ghost-button review-pass">通过</button>
+              <button class="danger-button review-reject">驳回</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="composer">
+          <div class="composer-row">
+            <div class="avatar">你</div>
+            <button class="fake-input" id="openComposer">想发点什么？可以匿名、带图、选择频道。</button>
+          </div>
+        </div>
+
+        <div class="posts" id="postList"></div>
+        <div class="empty" id="emptyState">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a4 4 0 0 1-4 4H7l-4 4V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/></svg>
+          <strong>没有找到匹配内容</strong>
+          <span>换个关键词或频道试试。</span>
+        </div>
+      </section>
+
+      <aside class="rightbar">
+        <section class="info-panel">
+          <h3>校园公告</h3>
+          <ul class="notice-list">
+            <li>毕业季跳蚤市集开放报名 <span>今天</span></li>
+            <li>图书馆东门临时检修 <span>明天</span></li>
+            <li>匿名区晚间人工审核加严 <span>本周</span></li>
+          </ul>
+        </section>
+
+        <section class="info-panel">
+          <h3>热榜</h3>
+          <ul class="hot-list" id="hotList"></ul>
+        </section>
+
+        <section class="info-panel">
+          <h3>安全设置</h3>
+          <div class="moderation-row">
+            <div>
+              <strong>敏感词预审</strong>
+              <div class="meta">发布前自动拦截高风险内容</div>
+            </div>
+            <button class="switch on" data-switch title="敏感词预审"><span></span></button>
+          </div>
+          <div class="moderation-row">
+            <div>
+              <strong>实名校验</strong>
+              <div class="meta">后台保留认证记录</div>
+            </div>
+            <button class="switch on" data-switch title="实名校验"><span></span></button>
+          </div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="postModal" aria-hidden="true">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <h2 id="modalTitle">发布到校园墙</h2>
+        <button class="icon-button" id="closePostModal" title="关闭">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form class="form" id="postForm">
+        <div class="two-col">
+          <div class="field">
+            <label for="postChannel">频道</label>
+            <select id="postChannel" required>
+              <option value="confession">表白墙</option>
+              <option value="lost">失物招领</option>
+              <option value="market">校园互助</option>
+              <option value="qa">校园问答</option>
+              <option value="activity">活动社团</option>
+              <option value="treehole">匿名树洞</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="postIdentity">发布身份</label>
+            <select id="postIdentity" required>
+              <option value="anonymous">匿名发布</option>
+              <option value="verified">实名发布</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="postTitle">标题</label>
+          <input id="postTitle" maxlength="32" placeholder="例如：在三食堂捡到一张校园卡" required />
+        </div>
+        <div class="field">
+          <label for="postContent">内容</label>
+          <textarea id="postContent" maxlength="300" placeholder="补充时间、地点或想说的话。请勿发布金钱交易、攻击或隐私内容。" required></textarea>
+        </div>
+        <div class="ai-audit" id="postAuditBox">
+          <strong>AI 审核助手</strong>
+          输入内容后会自动检查违禁词和金钱交易风险。
+        </div>
+        <div class="two-col">
+          <div class="field">
+            <label for="postLocation">地点</label>
+            <input id="postLocation" placeholder="例如：图书馆 / 北区操场" />
+          </div>
+          <div class="field">
+            <label for="postContact">联系方式</label>
+            <input id="postContact" placeholder="可选，审核后展示" />
+          </div>
+        </div>
+        <label class="check-row">
+          <input id="postAgree" type="checkbox" required />
+          <span>我确认内容不涉及人身攻击、隐私泄露、诈骗信息或未经授权的个人资料。</span>
+        </label>
+        <div class="modal-foot">
+          <button type="button" class="ghost-button" id="saveDraft">存草稿</button>
+          <button type="submit" class="primary-button">提交审核</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="ownerModal" aria-hidden="true">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="ownerModalTitle">
+      <div class="modal-head">
+        <h2 id="ownerModalTitle">管理员入口</h2>
+        <button class="icon-button" id="closeOwnerModal" title="关闭">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form class="form" id="ownerForm" novalidate>
+        <div class="field">
+          <label for="ownerUser">用户名</label>
+          <input id="ownerUser" autocomplete="username" placeholder="输入管理员用户名" required />
+        </div>
+        <div class="field">
+          <label for="ownerPassword">密码</label>
+          <input id="ownerPassword" type="password" autocomplete="current-password" placeholder="输入管理员密码" required />
+        </div>
+        <div class="ai-audit">
+          <strong>隐藏入口提示</strong>
+          连续点击顶部“墙”图标 5 次可以再次打开这里。
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="ghost-button" id="cancelOwnerLogin">取消</button>
+          <button type="submit" class="primary-button">进入审核台</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const icons = {
+      all: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',
+      confession: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 12 5a5.5 5.5 0 0 0-10 3.5c0 2.3 1.5 4 3 5.5l7 7Z"/></svg>',
+      lost: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="M11 8v4"/><path d="M11 16h.01"/></svg>',
+      market: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>',
+      qa: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a4 4 0 0 1-4 4H7l-4 4V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/></svg>',
+      activity: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2v4M16 2v4M3 10h18"/><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg>',
+      treehole: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22V8"/><path d="M5 12c-2-4 1-8 7-8s9 4 7 8"/><path d="M7 15c-2-1-3-3-3-5"/><path d="M17 15c2-1 3-3 3-5"/><path d="M9 22h6"/></svg>'
+    };
+
+    const channels = [
+      { id: 'all', name: '全部动态' },
+      { id: 'confession', name: '表白墙' },
+      { id: 'lost', name: '失物招领' },
+      { id: 'market', name: '校园互助' },
+      { id: 'qa', name: '校园问答' },
+      { id: 'activity', name: '活动社团' },
+      { id: 'treehole', name: '匿名树洞' }
+    ];
+
+    let posts = [
+      {
+        id: 1,
+        channel: 'lost',
+        title: '三食堂门口捡到一张校园卡',
+        author: '匿名同学',
+        identity: 'anonymous',
+        time: '6 分钟前',
+        location: '三食堂',
+        content: '卡套是透明的，里面夹了一张蓝色便利贴。已经交到三食堂服务台，失主带学号后四位领取。',
+        likes: 38,
+        comments: ['服务台阿姨说晚上八点前都可以领。', '顶一下，失主快来。'],
+        status: 'open',
+        hot: true,
+        images: ['校园卡', '三食堂', '服务台']
+      },
+      {
+        id: 2,
+        channel: 'confession',
+        title: '想认识今天在图书馆四楼靠窗复习的你',
+        author: '墙友 2048',
+        identity: 'anonymous',
+        time: '18 分钟前',
+        location: '图书馆四楼',
+        content: '你穿白色衬衫，在看线性代数。我把笔掉到地上时你帮我捡了一下，谢谢你。可以一起拼期末复习吗？',
+        likes: 126,
+        comments: ['这很校园。', '线代搭子出现了。'],
+        status: 'open',
+        hot: true,
+        images: []
+      },
+      {
+        id: 3,
+        channel: 'market',
+        title: '毕业生闲置物品互助认领',
+        author: '陈同学',
+        identity: 'verified',
+        time: '42 分钟前',
+        location: '东区宿舍',
+        content: '有一批整理出来的文件夹、收纳盒和台灯，状态都不错。需要的同学可以在宿管处登记领取，先到先得，不涉及任何费用。',
+        likes: 24,
+        comments: ['已登记。', '台灯还在吗？'],
+        status: 'open',
+        hot: false,
+        images: ['文件夹', '收纳盒', '台灯']
+      },
+      {
+        id: 4,
+        channel: 'qa',
+        title: '新生报道当天家长车能进校园吗？',
+        author: '王同学',
+        identity: 'verified',
+        time: '1 小时前',
+        location: '南门',
+        content: '想确认一下报道当天是否有临时通行路线，行李比较多，如果不能进的话最近的下车点在哪里？',
+        likes: 19,
+        comments: ['去年是南门下车，有志愿者接驳。', '等学院通知最稳。'],
+        status: 'open',
+        hot: false,
+        images: []
+      },
+      {
+        id: 5,
+        channel: 'activity',
+        title: '周五晚操场有露天电影',
+        author: '学生会活动部',
+        identity: 'verified',
+        time: '2 小时前',
+        location: '北区操场',
+        content: '本周五 19:30 放映《心灵奇旅》，现场有社团摊位和小礼物，欢迎带垫子来坐。',
+        likes: 88,
+        comments: ['天气好的话一定去。', '可以带外校朋友吗？'],
+        status: 'open',
+        hot: true,
+        images: ['电影幕布', '操场', '摊位']
+      },
+      {
+        id: 6,
+        channel: 'treehole',
+        title: '期末周真的需要一点点鼓励',
+        author: '匿名同学',
+        identity: 'anonymous',
+        time: '3 小时前',
+        location: '自习室',
+        content: '复习进度比想象慢很多，但今天还是把最难的一章看完了。希望看到这条的人也能稳住，我们一点点来。',
+        likes: 74,
+        comments: ['你已经很棒了。', '一起稳住。'],
+        status: 'solved',
+        hot: false,
+        images: []
+      }
+    ];
+
+    const state = {
+      channel: 'all',
+      sort: 'latest',
+      identity: 'all',
+      status: 'all',
+      search: ''
+    };
+
+    const channelList = document.querySelector('#channelList');
+    const postList = document.querySelector('#postList');
+    const hotList = document.querySelector('#hotList');
+    const emptyState = document.querySelector('#emptyState');
+    const toast = document.querySelector('#toast');
+    const modal = document.querySelector('#postModal');
+    const ownerModal = document.querySelector('#ownerModal');
+    const adminPanel = document.querySelector('#adminPanel');
+    const loginForm = document.querySelector('#loginForm');
+    const loginAccount = document.querySelector('#loginAccount');
+    const loginName = document.querySelector('#loginName');
+    const currentUserName = document.querySelector('#currentUserName');
+    const postAuditBox = document.querySelector('#postAuditBox');
+    const bannedWords = [
+      '钱', '价格', '卖', '买', '交易', '转账', '收款', '付款', '红包', '小刀', '砍价',
+      '辱骂', '造谣', '人肉', '曝光', '隐私', '诈骗', '代考', '作弊', '烟', '酒', '刀',
+      '打架', '威胁', '自残'
+    ];
+    const ownerCredential = {
+      username: 'MAYINING',
+      password: 'Henry200952'
+    };
+    const studentRoster = {
+      '20258701': '曹豪悦',
+      '20258702': '邓舒然',
+      '20258703': '顾有欣',
+      '20258704': '胡天悦',
+      '20258705': '贾静萱',
+      '20258706': '金沵诺',
+      '20258707': '康歆佳',
+      '20258708': '瞿乐萱',
+      '20258709': '王欣辰',
+      '20258710': '吴佳仪',
+      '20258711': '谢筱琪',
+      '20258712': '恽玥',
+      '20258713': '张诗韵',
+      '20258714': '郑诗音',
+      '20258715': '周子然',
+      '20258716': '崔宣珑',
+      '20258717': '陈韬旭',
+      '20258718': '江昊',
+      '20258719': '江易阳',
+      '20258720': '蒋彦弘',
+      '20258721': '蒋之旸',
+      '20258722': '卢秋宇',
+      '20258723': '马一宁',
+      '20258724': '邱添',
+      '20258725': '谈仲岳',
+      '20258726': '薛亚奇',
+      '20258727': '张珂祯',
+      '20258728': '赵思与'
+    };
+    let ownerClickCount = 0;
+    let ownerClickTimer = null;
+
+    function auditPostText(text) {
+      const normalized = text.toLowerCase();
+      const hits = bannedWords.filter(word => normalized.includes(word.toLowerCase()));
+      const risk = hits.length >= 2 ? 'high' : hits.length === 1 ? 'medium' : 'low';
+      return {
+        risk,
+        hits,
+        passed: hits.length === 0,
+        message: hits.length
+          ? `检测到风险词：${hits.join('、')}。请修改后再提交。`
+          : '未检测到违禁词或金钱交易风险，可以提交审核。'
+      };
+    }
+
+    function renderAuditBox(result) {
+      postAuditBox.classList.toggle('warn', !result.passed);
+      postAuditBox.innerHTML = `<strong>AI 审核助手：${result.risk === 'low' ? '低风险' : result.risk === 'medium' ? '中风险' : '高风险'}</strong>${result.message}`;
+    }
+
+    function setLoggedIn(name) {
+      currentUserName.textContent = name;
+      document.body.classList.remove('locked');
+      showToast(`欢迎进入世外中学校园墙，${name}`);
+    }
+
+    function setLoggedOut() {
+      document.body.classList.remove('owner');
+      adminPanel.classList.remove('show');
+      document.body.classList.add('locked');
+      loginAccount.focus();
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add('show');
+      window.clearTimeout(showToast.timer);
+      showToast.timer = window.setTimeout(() => toast.classList.remove('show'), 1800);
+    }
+
+    loginAccount.addEventListener('input', event => {
+      event.target.value = event.target.value.replace(/\D/g, '').slice(0, 8);
+    });
+
+    loginForm.addEventListener('submit', event => {
+      event.preventDefault();
+      const account = loginAccount.value.trim();
+      const studentName = loginName.value.trim().replace(/\s+/g, '');
+      if (!/^\d{8}$/.test(account)) {
+        showToast('请输入 8 位数字学号');
+        loginAccount.focus();
+        return;
+      }
+      if (!studentName) {
+        showToast('请输入姓名');
+        loginName.focus();
+        return;
+      }
+      if (studentRoster[account] !== studentName) {
+        showToast('登录失败：学号与姓名不匹配');
+        loginName.focus();
+        return;
+      }
+      if (!document.querySelector('#loginPassword').value.trim()) {
+        showToast('请输入密码');
+        document.querySelector('#loginPassword').focus();
+        return;
+      }
+      setLoggedIn(studentName);
+    });
+
+    document.querySelector('#forgotPassword').addEventListener('click', event => {
+      event.preventDefault();
+      showToast('请联系班主任或信息中心重置密码');
+    });
+
+    document.querySelector('#logoutBtn').addEventListener('click', () => {
+      showToast('已退出登录');
+      window.setTimeout(setLoggedOut, 450);
+    });
+
+    function renderChannels() {
+      channelList.innerHTML = channels.map(channel => {
+        const count = channel.id === 'all' ? posts.length : posts.filter(post => post.channel === channel.id).length;
+        return `<button class="channel ${state.channel === channel.id ? 'active' : ''}" data-channel="${channel.id}">
+          <span>${icons[channel.id]} ${channel.name}</span>
+          <span class="channel-count">${count}</span>
+        </button>`;
+      }).join('');
+    }
+
+    function getChannelName(id) {
+      return channels.find(channel => channel.id === id)?.name || '校园墙';
+    }
+
+    function filteredPosts() {
+      let list = [...posts];
+      if (state.channel !== 'all') list = list.filter(post => post.channel === state.channel);
+      if (state.identity !== 'all') list = list.filter(post => post.identity === state.identity);
+      if (state.status !== 'all') list = list.filter(post => post.status === state.status);
+      if (state.search.trim()) {
+        const keyword = state.search.trim().toLowerCase();
+        list = list.filter(post => [post.title, post.author, post.location, post.content, getChannelName(post.channel)].join(' ').toLowerCase().includes(keyword));
+      }
+      if (state.sort === 'hot') list.sort((a, b) => b.likes - a.likes);
+      if (state.sort === 'nearby') list.sort((a, b) => (a.location || '').localeCompare(b.location || '', 'zh-CN'));
+      return list;
+    }
+
+    function renderPosts() {
+      const list = filteredPosts();
+      document.querySelector('#feedTitle').textContent = state.channel === 'all' ? '全部校园动态' : getChannelName(state.channel);
+      document.querySelector('#todayPosts').textContent = posts.length;
+      emptyState.classList.toggle('show', list.length === 0);
+      postList.innerHTML = list.map(post => `
+        <article class="post-card" data-id="${post.id}">
+          <div class="post-top">
+            <div class="author">
+              <div class="avatar">${post.identity === 'anonymous' ? '匿' : post.author.slice(0, 1)}</div>
+              <div>
+                <strong>${post.author}</strong>
+                <div class="meta">
+                  <span>${post.time}</span>
+                  <span>·</span>
+                  <span>${post.location || '校园'}</span>
+                  <span class="badge ${post.identity === 'anonymous' ? 'wait' : 'safe'}">${post.identity === 'anonymous' ? '匿名' : '已认证'}</span>
+                </div>
+              </div>
+            </div>
+            <span class="badge ${post.hot ? 'hot' : ''}">${post.hot ? '热榜' : getChannelName(post.channel)}</span>
+          </div>
+          <h2>${post.title}</h2>
+          <p>${post.content}</p>
+          ${post.images.length ? `<div class="image-strip">${post.images.map(image => `<div class="image-tile">${image}</div>`).join('')}</div>` : ''}
+          <div class="post-actions">
+            <div class="action-group">
+              <button data-like><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2h0a3.13 3.13 0 0 1 3 3.88Z"/></svg>${post.likes}</button>
+              <button data-comment><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a4 4 0 0 1-4 4H7l-4 4V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/></svg>${post.comments.length}</button>
+              <button data-save><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21 12 17 5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>收藏</button>
+            </div>
+            <button data-report><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></svg>举报</button>
+          </div>
+          <div class="comments">
+            ${post.comments.map(comment => `<div class="comment"><span class="dot"></span><span>${comment}</span></div>`).join('')}
+          </div>
+        </article>
+      `).join('');
+      renderChannels();
+      renderHotList();
+    }
+
+    function renderHotList() {
+      hotList.innerHTML = [...posts]
+        .sort((a, b) => b.likes - a.likes)
+        .slice(0, 5)
+        .map(post => `<li>${post.title}<span>${post.likes} 赞</span></li>`)
+        .join('');
+    }
+
+    channelList.addEventListener('click', event => {
+      const button = event.target.closest('[data-channel]');
+      if (!button) return;
+      state.channel = button.dataset.channel;
+      renderPosts();
+    });
+
+    document.querySelectorAll('.segmented button').forEach(button => {
+      button.addEventListener('click', () => {
+        document.querySelectorAll('.segmented button').forEach(item => item.classList.remove('active'));
+        button.classList.add('active');
+        state.sort = button.dataset.sort;
+        renderPosts();
+      });
+    });
+
+    document.querySelector('#identityFilter').addEventListener('change', event => {
+      state.identity = event.target.value;
+      renderPosts();
+    });
+
+    document.querySelector('#statusFilter').addEventListener('change', event => {
+      state.status = event.target.value;
+      renderPosts();
+    });
+
+    document.querySelector('#searchInput').addEventListener('input', event => {
+      state.search = event.target.value;
+      renderPosts();
+    });
+
+    postList.addEventListener('click', event => {
+      const card = event.target.closest('.post-card');
+      if (!card) return;
+      const post = posts.find(item => item.id === Number(card.dataset.id));
+      if (event.target.closest('[data-like]')) {
+        post.likes += 1;
+        event.target.closest('button').classList.add('active');
+        renderPosts();
+        showToast('已点赞');
+      }
+      if (event.target.closest('[data-comment]')) {
+        card.querySelector('.comments').classList.toggle('show');
+      }
+      if (event.target.closest('[data-save]')) {
+        event.target.closest('button').classList.toggle('active');
+        showToast('收藏状态已更新');
+      }
+      if (event.target.closest('[data-report]')) {
+        showToast('举报已提交，审核员会尽快处理');
+      }
+    });
+
+    function openModal() {
+      modal.classList.add('show');
+      modal.setAttribute('aria-hidden', 'false');
+      document.querySelector('#postTitle').focus();
+    }
+
+    function closeModal() {
+      modal.classList.remove('show');
+      modal.setAttribute('aria-hidden', 'true');
+    }
+
+    function openOwnerModal() {
+      ownerModal.classList.add('show');
+      ownerModal.setAttribute('aria-hidden', 'false');
+      document.querySelector('#ownerUser').focus();
+    }
+
+    function closeOwnerModal() {
+      ownerModal.classList.remove('show');
+      ownerModal.setAttribute('aria-hidden', 'true');
+    }
+
+    document.querySelector('#openPostModal').addEventListener('click', openModal);
+    document.querySelector('#openComposer').addEventListener('click', openModal);
+    document.querySelector('#closePostModal').addEventListener('click', closeModal);
+    modal.addEventListener('click', event => {
+      if (event.target === modal) closeModal();
+    });
+
+    ownerModal.addEventListener('click', event => {
+      if (event.target === ownerModal) closeOwnerModal();
+    });
+
+    document.querySelector('#closeOwnerModal').addEventListener('click', closeOwnerModal);
+    document.querySelector('#cancelOwnerLogin').addEventListener('click', closeOwnerModal);
+
+    document.querySelector('#hiddenOwnerTrigger').addEventListener('click', () => {
+      ownerClickCount += 1;
+      window.clearTimeout(ownerClickTimer);
+      ownerClickTimer = window.setTimeout(() => { ownerClickCount = 0; }, 1400);
+      if (ownerClickCount >= 5) {
+        ownerClickCount = 0;
+        openOwnerModal();
+      }
+    });
+
+    document.querySelector('#ownerForm').addEventListener('submit', event => {
+      event.preventDefault();
+      const username = document.querySelector('#ownerUser').value.trim();
+      const password = document.querySelector('#ownerPassword').value;
+      if (username === ownerCredential.username && password === ownerCredential.password) {
+        document.body.classList.add('owner');
+        closeOwnerModal();
+        adminPanel.classList.add('show');
+        showToast('管理员身份已验证，审核台已打开');
+        event.target.reset();
+        return;
+      }
+      showToast('管理员用户名或密码不正确');
+    });
+
+    ['#postTitle', '#postContent'].forEach(selector => {
+      document.querySelector(selector).addEventListener('input', () => {
+        const title = document.querySelector('#postTitle').value;
+        const content = document.querySelector('#postContent').value;
+        renderAuditBox(auditPostText(`${title} ${content}`));
+      });
+    });
+
+    document.querySelector('#saveDraft').addEventListener('click', () => {
+      showToast('草稿已暂存到本地');
+    });
+
+    document.querySelector('#postForm').addEventListener('submit', event => {
+      event.preventDefault();
+      const channel = document.querySelector('#postChannel').value;
+      const identity = document.querySelector('#postIdentity').value;
+      const title = document.querySelector('#postTitle').value.trim();
+      const content = document.querySelector('#postContent').value.trim();
+      const location = document.querySelector('#postLocation').value.trim() || '校园';
+      const author = identity === 'anonymous' ? '匿名同学' : '我';
+      const auditResult = auditPostText(`${title} ${content}`);
+      renderAuditBox(auditResult);
+      if (!auditResult.passed) {
+        showToast('AI 审核未通过，请修改风险词后再提交');
+        return;
+      }
+      posts.unshift({
+        id: Date.now(),
+        channel,
+        title,
+        author,
+        identity,
+        time: '刚刚',
+        location,
+        content,
+        likes: 0,
+        comments: ['系统提示：内容已进入审核队列，审核通过后将正式展示。'],
+        status: 'open',
+        hot: false,
+        images: []
+      });
+      event.target.reset();
+      renderAuditBox(auditPostText(''));
+      closeModal();
+      state.channel = channel;
+      renderPosts();
+      showToast('已提交审核，原型中会先展示在对应频道');
+    });
+
+    document.querySelector('#adminBtn').addEventListener('click', () => {
+      adminPanel.classList.toggle('show');
+      showToast(adminPanel.classList.contains('show') ? '审核台已打开' : '审核台已收起');
+    });
+
+    document.querySelector('#adminPanel').addEventListener('click', event => {
+      if (event.target.closest('.review-pass')) showToast('已通过该内容');
+      if (event.target.closest('.review-reject')) showToast('已驳回并通知发布者修改');
+    });
+
+    document.querySelector('#notifyBtn').addEventListener('click', () => {
+      showToast('你有 3 条新评论和 1 条审核通知');
+    });
+
+    document.querySelectorAll('[data-switch]').forEach(button => {
+      button.addEventListener('click', () => {
+        button.classList.toggle('on');
+        showToast(button.classList.contains('on') ? '设置已开启' : '设置已关闭');
+      });
+    });
+
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape') {
+        closeModal();
+        closeOwnerModal();
+      }
+    });
+
+    renderPosts();
+  </script>
+</body>
+</html>
